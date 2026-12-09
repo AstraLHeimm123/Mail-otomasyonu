@@ -1,0 +1,6 @@
+# Gercek listeler ve kisisel dosyalar
+*.csv
+*.xlsx
+liste*.txt
+.env
+.n8n/
