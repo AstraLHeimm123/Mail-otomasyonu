@@ -1,5 +1,5 @@
 {
-  "name": "Kisiye Ozel Toplu Mail (SMTP)",
+  "name": "Personalized Bulk Email (SMTP)",
   "nodes": [
     {
       "parameters": {},
@@ -7,42 +7,33 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ]
+      "position": [0, 0]
     },
     {
       "parameters": {
-        "jsCode": "// Mail listesini buraya yaz (ornek adresler)\nconst mailler = [\n  \"ornek.kisi@example.com\",\n  \"ayse_yilmaz@example.com\",\n  \"mehmet0@example.com\"\n];\n\nreturn mailler.map(email => ({ json: { email } }));"
+        "jsCode": "// Enter your email list here (sample addresses)\nconst emails = [\n  \"sample.person@example.com\",\n  \"jane_doe@example.com\",\n  \"john0@example.com\"\n];\n\nreturn emails.map(email => ({ json: { email } }));"
       },
       "id": "n2",
-      "name": "Mail Listesi",
+      "name": "Email List",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        220,
-        0
-      ]
+      "position": [220, 0]
     },
     {
       "parameters": {
-        "jsCode": "const logoUrl = \"https://example.com/logo.png\"; // dogrudan resim linki\n\nconst govde = `\n<p>Merhaba [kişi adı],</p>\n<p>Buraya mail metninin ilk paragrafı gelecek.</p>\n<p>Buraya ikinci paragraf gelecek.</p>\n<p>Saygılar.</p>`;\n\nconst imza = `\n<br>--<br>\n<img src=\"${logoUrl}\" width=\"120\" alt=\"Logo\"><br><br>\n<div style=\"font-family:Arial,sans-serif;\">\n  <div style=\"font-size:20px;font-weight:bold;color:#222;\">ORGANIZASYON ADI</div>\n  <div style=\"margin-top:12px;\">Ad Soyad</div>\n  <div style=\"margin-top:12px;font-weight:bold;font-size:13px;\">Unvan</div>\n  <div style=\"margin-top:12px;font-weight:bold;\">+90 XXX XXX XX XX</div>\n  <div style=\"margin-top:12px;font-size:13px;\">\n    <a href=\"mailto:ornek@example.com\">ornek@example.com</a><br>\n    <a href=\"https://www.instagram.com/hesap/\">https://www.instagram.com/hesap/</a>\n  </div>\n</div>`;\n\nreturn $input.all().map(item => {\n  const email = item.json.email.trim();\n\n  // @ oncesi -> rakamlari sil -> . _ - isaretlerinde ilk parcayi al\n  let isim = email.split(\"@\")[0]\n    .replace(/[0-9]+/g, \"\")\n    .split(/[._-]/)[0];\n\n  // Bas harf buyuk (Turkce uyumlu: ibrahim -> Ibrahim)\n  isim = isim.charAt(0).toLocaleUpperCase(\"tr-TR\")\n       + isim.slice(1).toLocaleLowerCase(\"tr-TR\");\n\n  return {\n    json: {\n      email,\n      isim,\n      html: govde.replace(\"[kişi adı]\", isim) + imza\n    }\n  };\n});"
+        "jsCode": "const logoUrl = \"https://example.com/logo.png\"; // direct image URL\n\nconst body = `\n<p>Hello [person's name],</p>\n<p>The first paragraph of your email goes here.</p>\n<p>The second paragraph goes here.</p>\n<p>Best regards,</p>`;\n\nconst signature = `\n<br>--<br>\n<img src=\"${logoUrl}\" width=\"120\" alt=\"Logo\"><br><br>\n<div style=\"font-family:Arial,sans-serif;\">\n  <div style=\"font-size:20px;font-weight:bold;color:#222;\">ORGANIZATION NAME</div>\n  <div style=\"margin-top:12px;\">Full Name</div>\n  <div style=\"margin-top:12px;font-weight:bold;font-size:13px;\">Job Title</div>\n  <div style=\"margin-top:12px;font-weight:bold;\">+1 XXX XXX XX XX</div>\n  <div style=\"margin-top:12px;font-size:13px;\">\n    <a href=\"mailto:example@example.com\">example@example.com</a><br>\n    <a href=\"https://www.instagram.com/account/\">https://www.instagram.com/account/</a>\n  </div>\n</div>`;\n\nreturn $input.all().map(item => {\n  const email = item.json.email.trim();\n\n  // Username before @ -> remove numbers -> take the first part separated by . _ -\n  let name = email.split(\"@\")[0]\n    .replace(/[0-9]+/g, \"\")\n    .split(/[._-]/)[0];\n\n  // Capitalize first letter (Turkish-compatible)\n  name = name.charAt(0).toLocaleUpperCase(\"en-US\")\n       + name.slice(1).toLocaleLowerCase(\"en-US\");\n\n  return {\n    json: {\n      email,\n      name,\n      html: body.replace(\"[person's name]\", name) + signature\n    }\n  };\n});"
       },
       "id": "n3",
-      "name": "Isim Cikar ve Sablonu Doldur",
+      "name": "Extract Name and Fill Template",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        440,
-        0
-      ]
+      "position": [440, 0]
     },
     {
       "parameters": {
-        "fromEmail": "Organizasyon Adi <gonderen@example.com>",
+        "fromEmail": "Organization Name <sender@example.com>",
         "toEmail": "={{ $json.email }}",
-        "subject": "Konu buraya",
+        "subject": "Subject goes here",
         "emailFormat": "html",
         "html": "={{ $json.html }}",
         "options": {
@@ -53,10 +44,7 @@
       "name": "Send Email",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
-      "position": [
-        660,
-        0
-      ]
+      "position": [660, 0]
     }
   ],
   "connections": {
@@ -64,25 +52,25 @@
       "main": [
         [
           {
-            "node": "Mail Listesi",
+            "node": "Email List",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Mail Listesi": {
+    "Email List": {
       "main": [
         [
           {
-            "node": "Isim Cikar ve Sablonu Doldur",
+            "node": "Extract Name and Fill Template",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Isim Cikar ve Sablonu Doldur": {
+    "Extract Name and Fill Template": {
       "main": [
         [
           {
