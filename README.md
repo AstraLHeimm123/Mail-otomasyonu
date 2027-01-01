@@ -1,37 +1,33 @@
-# n8n ile Kişiye Özel Toplu Mail
+# Personalized Bulk Email with n8n
 
-Mail adresindeki kullanıcı adından isim çıkarıp (`mehmet0@gmail.com` → **Mehmet**)
-mail şablonundaki `[kişi adı]` alanını dolduran ve her adrese ayrı ayrı gönderen
-basit bir n8n workflow'u.
+A simple n8n workflow that extracts a name from the username in an email address (`mehmet0@gmail.com` → **Mehmet**), fills in the `[person's name]` field in an email template, and sends each email individually.
 
-```
-Manual Trigger → Mail Listesi → İsim Çıkar ve Şablonu Doldur → Send Email (SMTP)
+```text
+Manual Trigger → Email List → Extract Name and Fill Template → Send Email (SMTP)
 ```
 
-## Kurulum
+## Setup
 
-1. n8n'i çalıştır (`npx n8n`) ve `http://localhost:5678` adresini aç.
-2. Yeni workflow aç → **⋯ → Import from File** ile `workflow.json` dosyasını seç.
-3. **Mail Listesi** node'unda örnek adresleri kendi listenle değiştir.
-4. **İsim Çıkar ve Şablonu Doldur** node'unda mail metnini, logo linkini ve imzayı düzenle.
-   `[kişi adı]` yer tutucusunu aynen bırak.
-5. **Send Email** node'unda SMTP bağlantısı oluştur:
-   - Host: `smtp.gmail.com`, Port: `465`, SSL/TLS: açık
-   - User: Gmail adresin
-   - Password: Gmail **uygulama şifresi** (2 Adımlı Doğrulama açık olmalı,
-     https://myaccount.google.com/apppasswords)
-6. From Email ve Subject alanlarını doldur.
-7. Önce **sadece kendi adreslerinle** test et.
+1. Start n8n (`npx n8n`) and open `[http://localhost:5678](http://localhost:5678)`.
+2. Create a new workflow → **⋯ → Import from File** and select the `workflow.json` file.
+3. Replace the sample addresses in the **Email List** node with your own list.
+4. Customize the email body, logo link, and signature in the **Extract Name and Fill Template** node.
+   Leave the `[person's name]` placeholder unchanged.
+5. Configure an SMTP connection in the **Send Email** node:
+   - Host: `smtp.gmail.com`, Port: `465`, SSL/TLS: Enabled
+   - User: Your Gmail address
+   - Password: Your Gmail **App Password** (2-Step Verification must be enabled: [https://myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords))
+6. Fill in the From Email and Subject fields.
+7. Test first using **only your own email addresses**.
 
-## İsim nasıl çıkarılıyor?
+## How Is the Name Extracted?
 
-`@` öncesi alınır, rakamlar silinir, `.` `_` `-` işaretlerinde ilk parça alınır,
-baş harf büyütülür (Türkçe uyumlu). `info@` gibi adreslerde isim yanlış çıkar,
-göndermeden önce `isim` sütununu kontrol et.
+The username before `@` is extracted, numbers are removed, and the first part is selected using `.`, `_`, and `-` as separators. The first letter is then capitalized (with Turkish language support).
 
-## Dikkat
+For addresses such as `info@`, the extracted name may be incorrect, so check the `name` column before sending.
 
-- Gerçek mail listelerini, şifreleri ve kişisel bilgileri **repoya koyma**.
-- Toplu mail gönderirken alıcıların izni olmalı. Normal Gmail hesabı günde
-  yaklaşık 500 mail gönderebilir; uzun listelerde araya **Wait** node'u ekle.
-- Logo, mailde görünmesi için herkesin erişebildiği doğrudan bir resim linki olmalı.
+## Important Notes
+
+- Never commit real email lists, passwords, or personal information to your repository.
+- Recipients must have given their consent before receiving bulk emails. A regular Gmail account can send approximately 500 emails per day. For longer lists, add a **Wait** node between sends.
+- The logo must be a publicly accessible direct image URL to appear correctly in emails.
